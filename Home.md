@@ -35,9 +35,9 @@ We choose TypeScript as our main language especially for maintainability reasons
 > In this file we defines configs for TypeScript compiler. Some of options are not important as Babel ignores them, but option like `lib` need to be defined carefully as it will affect code hinting and pre-compilation.
 
 #### Linting: TSLint, ESLint, StyleLint
-Linter is a tool that analyse potential programming errors or typos, we are using linter to formalize coding rules to keep the project clean and uniformed.
+Linter is a tool that analyse potential programming errors or typos, we are using linter to formalise coding rules to keep the project clean and uniformed.
 
-ESLint includes recently supports for TypeScipt through `@typescript-eslint` plugin. Configs are listed in `.eslintrc.json` file. We are actually using a coding rule based on `airbnb-base`.
+Since version 0.4.9, we no longer uses both TSLint and ESLint, as ESLint includes recently supports for TypeScipt through `@typescript-eslint` plugin. Configs are listed in `.eslintrc.json` file. We are actually using a coding rule based on `airbnb-base`.
 
 VSCode integrate ESLint for analyse codes in real-time which shows all problems in real-time when coding.
 
@@ -59,7 +59,7 @@ After version 0.4.9, `libfaut-wasm.data` file comes along with `libfaut-wasm.was
 ### Traps and tricks
 
 #### Emscripten module in Promise
-JavaScript wrapper of Emscripten module needs to fetch the `*.wasm` file while initiating itself, so the process is not a synchronized function. We need to know when it is ready before we use it. Actually the module has a `then()` function that we can use to set a callback while the module is ready. Unfortunately, it returns the module itself which is a "thenable" object that JavaScript will call its `then()` function. It causes an infinite loop. (See issue [#5820](https://github.com/emscripten-core/emscripten/issues/5820))
+JavaScript wrapper of Emscripten module needs to fetch the `*.wasm` file while initiating itself, so the process is not a synchronised function. We need to know when it is ready before we use it. Actually the module has a `then()` function that we can use to set a callback while the module is ready. Unfortunately, it returns the module itself which is a "thenable" object that JavaScript will call its `then()` function. It causes an infinite loop. (See issue [#5820](https://github.com/emscripten-core/emscripten/issues/5820))
 
 Some workarounds can be found below the issue. We are using the same idea that to delete the `then()` function after it has been called. In the main `Faust` class, user can use `ready` getter to access the fixed Promise.
 
@@ -77,6 +77,7 @@ where we need a string that represent the name of the file of `AudioWorkletProce
 In the `FaustAudioWorkletProcessor.ts`, we have a static structure of the processor, the dynamic part will be injected into the scope which is some WebAssembly modules as base64 strings. We need to ensure that the structure is valid standalone by configuring Babel browser list, and that it can be executed while AudioWorklet get the file. The way we did is to cast the static structure in a function, then use `Function.toString()` method in order to inject the dynamic part. Finally the whole string will be transformed to a Blob URL for the parameter of `AudioWorklet.addModule`.
 
 *Update*
+
 Since version 0.4.9, we realised that `WebAssembly.Module` is a serialisable object that can be passing into `AudioWorkletProcessor` Scope by adding a parameter in `AudioWorkletNode` constructor.
 So we no longer inject base64-encoded WebAssembly Module into `AudioWorkletProcessor`. However, static data like processor id and DSP metadata cannot be passed in this way as they should be known before the construction of `AudioWorkletProcessor`, especially for getting AudioParams.
 
@@ -89,3 +90,5 @@ The system becomes useful as we includes full Faust standard library in the modu
 #### Supporting plot
 
 We added recently a `plotHandler` callback into the DSP node. This allows additional processing or analysis after the buffer was fully calculated. The callback returns current output buffer, current buffer index and parameters change events.
+
+In addition, to be able to calculate audio seperately with a Faust DSP independant from the browser audio context, we created an `FaustOfflineProcessor` which will be used exclusively for getting the very first samples calculated by a DSP, aka `faust2plot`. This allows us to debug a DSP with a different sample rate.
