@@ -5,7 +5,7 @@ We hope that this documentation could push these new technologies further.
 
 ### Starting point
 #### Faust and libfaust
-Faust is a audio processing programming language developing by Grame-CNCM and Stanford. Thanks to LLVM and Emscripten, the Faust compiler originally written in C++ could be ported to WebAssembly module easily. When the compiler was casted in a WebAssembly file `libfaust-wasm.wasm`, a corresponding JavaScript file is also been generated as JavaScript frontend `libfaust-wasm.js`, including a API which allows us to access the WebAssembly-side functions and variables with JavaScript. This frontend uses "Universal Module Definition" aka. UMD which friendly exports the whole wrapper as a compatible JavaScript module in widely-used JavaScript environment. 
+Faust is an audio processing programming language developing by Grame-CNCM and Stanford. Thanks to LLVM and Emscripten, the Faust compiler originally written in C++ could be ported to WebAssembly module easily. When the compiler was casted in a WebAssembly file `libfaust-wasm.wasm`, a corresponding JavaScript file is also been generated as JavaScript frontend `libfaust-wasm.js`, including an API which allows us to access the WebAssembly-side functions and variables with JavaScript. This frontend uses "Universal Module Definition" aka. UMD which friendly exports the whole wrapper as a compatible JavaScript module in widely-used JavaScript environment. 
 
 File `libfaust-c.h` and `wasm_dynamic_dsp_aux.hh` define all the functions available in libfaust. In addition, The Emscripten module serves C-like methods like `_malloc` or `_free` to interact with variable pointers. These are useful to set parameters or get results of libfaust functions.
 
@@ -91,4 +91,4 @@ The system becomes useful as we includes full Faust standard library in the modu
 
 We added recently a `plotHandler` callback into the DSP node. This allows additional processing or analysis after the buffer was fully calculated. The callback returns current output buffer, current buffer index and parameters change events.
 
-In addition, to be able to calculate audio seperately with a Faust DSP independant from the browser audio context, we created an `FaustOfflineProcessor` which will be used exclusively for getting the very first samples calculated by a DSP, aka `faust2plot`. This allows us to debug a DSP with a different sample rate.
+In addition, to be able to calculate audio separately with a Faust DSP independent from the browser audio context, we created a `FaustOfflineProcessor` which will be used exclusively for getting the very first samples calculated by a DSP, aka `faust2plot`. This allows us to debug a DSP with a different sample rate.
